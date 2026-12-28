@@ -40,10 +40,16 @@ fun <T> Iterable<T>.toImmutableList(): ImmutableList<T> = ImmutableList.of(this)
 
 fun <T> ImmutableList<T>.isEmpty(): Boolean = this is ImmutableList.Nil
 
-fun <T> ImmutableList<T>.unconse(): Pair<T, ImmutableList<T>> =
+fun <T> ImmutableList<T>.uncons(): Pair<T, ImmutableList<T>> =
     when (this) {
         is ImmutableList.Nil -> throw IllegalArgumentException("Empty list")
         is ImmutableList.Cons -> head to tail
+    }
+
+fun <T> ImmutableList<T>.unconsAsResult(): Result<Pair<T, ImmutableList<T>>> =
+    when (this) {
+        is ImmutableList.Nil -> Result.failure(IllegalArgumentException("Empty list"))
+        is ImmutableList.Cons -> Result.success(head to tail)
     }
 
 fun <T> ImmutableList<T>.head(): T =
@@ -88,14 +94,5 @@ tailrec fun <T, R> ImmutableList<T>.fold(seed: R, transform: (R, T) -> R): R =
 fun <T> ImmutableList<T>.reverse(): ImmutableList<T> =
     fold(ImmutableList.Nil as ImmutableList<T>) { acc, v -> ImmutableList.Cons(v, acc) }
 
-fun <T> ImmutableList<T>.toList(): List<T> {
-    tailrec fun toList(list: ImmutableList<T> = this, result: MutableList<T> = mutableListOf()): List<T> =
-        when (list) {
-            is ImmutableList.Nil -> result
-            is ImmutableList.Cons -> toList(list.tail(), result.apply { add(list.head()) })
-        }
-
-    return toList()
-}
-
-fun <T> ImmutableList<T>.asSequence(): Sequence<T> = toList().asSequence()
+fun <T> ImmutableList<T>.asSequence(): Sequence<T> =
+    generateSequence(head()) { tail().head() }
