@@ -77,6 +77,8 @@ private tailrec fun <T> ImmutableList<T>.filter(predicate: (T) -> Boolean, resul
         else -> tail().filter(predicate, result)
     }
 
+fun <T> ImmutableList<T>.reduce(transform: (T, T) -> T): T = fold(head(), transform)
+
 tailrec fun <T, R> ImmutableList<T>.fold(seed: R, transform: (R, T) -> R): R =
     when (this) {
         is ImmutableList.Nil -> seed
