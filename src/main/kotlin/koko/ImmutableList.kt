@@ -6,7 +6,7 @@ sealed class ImmutableList<out T> {
         override fun toString() = "Nil"
     }
 
-    data class Cons<out T>(val head: T, val tail: ImmutableList<T>) : ImmutableList<T>() {
+    internal data class Cons<out T>(val head: T, val tail: ImmutableList<T>) : ImmutableList<T>() {
         override fun toString() = "[$head, $tail]"
     }
 
