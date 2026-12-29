@@ -1,5 +1,7 @@
 package koko
 
+import koko.ImmutableList
+
 sealed class ImmutableList<out T> {
 
     object Nil : ImmutableList<Nothing>() {
